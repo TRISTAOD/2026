@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surpresa 🎁</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      color: #333;
+      text-align: center;
+    }
+
+    .conteudo {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+      animation: pulsar 2s infinite ease-in-out;
+    }
+
+    @keyframes pulsar {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .video-container {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .botao-surpresa {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #333;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .botao-surpresa:hover {
+      background: #555;
+    }
+
+    p {
+      margin-top: 10px;
+      font-size: 1em;
+      color: #555;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="botao-surpresa" onclick="abrirSurpresa()">🎁 Abrir surpresa</button>
+
+  <div class="conteudo" id="conteudo">
+    <h1>🎂 Feliz Aniversário Emilly 🎉</h1>
+
+    <div class="video-container">
+      <video id="meuVideo" loop playsinline>
+        <source src="video.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <p>Que seu dia seja incrível e cheio de felicidade, muitos anos de vida tampinha  ❤️</p>
+  </div>
+
+  <canvas id="confete"></canvas>
+
+  <script>
+    const video = document.getElementById("meuVideo");
+    const conteudo = document.getElementById("conteudo");
+
+    function abrirSurpresa() {
+      conteudo.style.display = "flex";
+      video.muted = false;
+      video.play();
+
+      document.querySelector('.botao-surpresa').style.display = 'none';
+    }
+
+    const canvas = document.getElementById('confete');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    resizeCanvas();
+
+    const cores = ["#f94144", "#f3722c", "#f9c74f", "#90be6d", "#577590"];
+
+    const confetes = [];
+
+    for (let i = 0; i < 100; i++) {
+      confetes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        w: Math.random() * 6 + 3,
+        h: Math.random() * 6 + 3,
+        color: cores[Math.floor(Math.random() * cores.length)],
+        speed: Math.random() * 2 + 1,
+        tilt: Math.random() * 10
+      });
+    }
+
+    function desenhar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let c of confetes) {
+        ctx.fillStyle = c.color;
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.tilt * Math.PI / 180);
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      }
+
+      atualizar();
+    }
+
+    function atualizar() {
+      for (let c of confetes) {
+        c.y += c.speed;
+        c.tilt += 1;
+
+        if (c.y > canvas.height) {
+          c.y = -10;
+          c.x = Math.random() * canvas.width;
+        }
+      }
+    }
+
+    setInterval(desenhar, 20);
+
+    window.addEventListener('resize', resizeCanvas);
+  </script>
+
+</body>
+</html>
